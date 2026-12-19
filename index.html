@@ -478,4 +478,209 @@
           <div class="summary-total"><span>সর্বমোট প্রদেয়:</span><span id="grandTotalText">৳৯৫০</span></div>
         </div>
 
-        <button type="submit" id="submitBtn" class="btn-prim
+        <button type="submit" id="submitBtn" class="btn-primary">অর্ডার কনফার্ম করুন</button>
+        <div id="orderStatus"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      &copy; 2026 Blue Avelora &mdash; সর্বস্বত্ব সংরক্ষিত। সহায়তার জন্য WhatsApp: 01849962242
+    </div>
+  </footer>
+
+  <div class="sticky-bar">
+    <div class="sticky-info">
+      2.4GHz Wireless Air Mouse<br />
+      <strong id="stickyPrice">৳৮৮০</strong> <span style="font-size:11px;color:#cbd5e1;">(bKash-এ ৳৮৩০)</span>
+    </div>
+    <a href="#order-section" class="sticky-btn">অর্ডার করুন</a>
+  </div>
+  <div id="product-gallery" style="display:flex; gap:12px; overflow-x:auto; padding:8px 0;">
+  <img src="1797630789315.jpg" alt="Air Mouse Hero" style="width:100%; max-width:360px; border-radius:12px; flex:0 0 auto;" />
+  <img src="1797630648229.jpg" alt="Mini Keyboard Detail" style="width:100%; max-width:360px; border-radius:12px; flex:0 0 auto;" />
+  <img src="1797630641448.jpg" alt="Mini Keyboard Hero" style="width:100%; max-width:360px; border-radius:12px; flex:0 0 auto;" />
+  <img src="1797630795434.jpg" alt="Air Mouse Detail" style="width:100%; max-width:360px; border-radius:12px; flex:0 0 auto;" />
+</div>
+
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbzD3--9Wb22WMcHkURvrks_3X4Ka0AAn96ZUYMlI9GwC92KZ5TWEgpPkV68qMvLE-OVJg/exec";
+
+    const slides = [
+      { src: "1797630789315.jpg", caption: "ছবি ১/৪: Air Mouse Hero" },
+      { src: "1797630648229.jpg", caption: "ছবি ২/৪: Mini Keyboard Detail" },
+      { src: "1797630641448.jpg", caption: "ছবি ৩/৪: Mini Keyboard Hero" },
+      { src: "1797630795434.jpg", caption: "ছবি ৪/৪: Air Mouse Detail" }
+    ];
+
+    let currentSlide = 0;
+
+    function renderDots() {
+      const dotsContainer = document.getElementById("slideDots");
+      if (!dotsContainer) return;
+      dotsContainer.innerHTML = "";
+      slides.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot" + (idx === currentSlide ? " active" : "");
+        dot.setAttribute("aria-label", "ছবি " + (idx + 1));
+        dot.onclick = () => {
+          currentSlide = idx;
+          updateSlide();
+        };
+        dotsContainer.appendChild(dot);
+      });
+    }
+
+    function updateSlide() {
+      const imgEl = document.getElementById("slideImage");
+      const capEl = document.getElementById("slideCaption");
+      if (!imgEl || !capEl) return;
+
+      imgEl.src = slides[currentSlide].src;
+      imgEl.onerror = function () {
+        if (currentSlide !== 0) {
+          currentSlide = 0;
+          imgEl.src = slides[0].src;
+          capEl.textContent = slides[0].caption;
+          renderDots();
+        }
+      };
+      capEl.textContent = slides[currentSlide].caption;
+      renderDots();
+    }
+
+    function changeSlide(step) {
+      currentSlide = (currentSlide + step + slides.length) % slides.length;
+      updateSlide();
+    }
+
+    function copyBkashNumber() {
+      const num = document.getElementById("bkashNumberText").textContent.trim();
+      navigator.clipboard.writeText(num).then(() => {
+        alert("bKash নম্বর কপি হয়েছে: " + num);
+      }).catch(() => {
+        alert("নম্বর: " + num);
+      });
+    }
+
+    function togglePaymentMethod() {
+      const selected = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const isBkash = selected === "bKash Send Money";
+
+      document.getElementById("codCard").classList.toggle("active-cod", !isBkash);
+      document.getElementById("bkashCard").classList.toggle("active-bkash", isBkash);
+      document.getElementById("bkashBox").classList.toggle("show", isBkash);
+
+      document.getElementById("bkashSender").required = isBkash;
+      document.getElementById("trxId").required = isBkash;
+
+      calculateOrder();
+    }
+
+    function calculateOrder() {
+      const unitPrice = 880;
+      const qtyEl = document.getElementById("quantity");
+      const qty = Math.max(1, parseInt(qtyEl.value, 10) || 1);
+      qtyEl.value = qty;
+
+      const areaSelect = document.getElementById("area");
+      const shipping = parseInt(areaSelect.options[areaSelect.selectedIndex].dataset.charge, 10) || 70;
+
+      const selected = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const isBkash = selected === "bKash Send Money";
+
+      const subtotal = unitPrice * qty;
+      const discount = isBkash ? 50 * qty : 0;
+      const grandTotal = subtotal + shipping - discount;
+
+      document.getElementById("subtotalText").textContent = "৳" + subtotal.toLocaleString("bn-BD");
+      document.getElementById("shippingText").textContent = "৳" + shipping.toLocaleString("bn-BD");
+      document.getElementById("discountText").textContent = "-৳" + discount.toLocaleString("bn-BD");
+      document.getElementById("grandTotalText").textContent = "৳" + grandTotal.toLocaleString("bn-BD");
+      document.getElementById("bkashPayAmount").textContent = "৳" + grandTotal.toLocaleString("bn-BD");
+      document.getElementById("discountRow").style.display = isBkash ? "flex" : "none";
+
+      document.getElementById("discountInput").value = String(discount);
+      document.getElementById("totalInput").value = String(grandTotal);
+
+      document.getElementById("heroPrice").textContent = isBkash ? "৳৮৩০" : "৳৮৮০";
+      document.getElementById("stickyPrice").textContent = isBkash ? "৳৮৩০" : "৳৮৮০";
+    }
+
+    const form = document.getElementById("codOrderForm");
+    const statusEl = document.getElementById("orderStatus");
+    const submitBtn = document.getElementById("submitBtn");
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      statusEl.textContent = "";
+      statusEl.style.color = "";
+
+      const phone = document.getElementById("phone").value.trim();
+      const phoneRegex = /^01[3-9]\d{8}$/;
+      if (!phoneRegex.test(phone)) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "দয়া করে সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)।";
+        return;
+      }
+
+      const selected = document.querySelector('input[name="paymentMethod"]:checked').value;
+      const isBkash = selected === "bKash Send Money";
+      if (isBkash) {
+        const sender = document.getElementById("bkashSender").value.trim();
+        const trx = document.getElementById("trxId").value.trim().toUpperCase();
+        const trxRegex = /^[A-Z0-9]{8,15}$/;
+
+        if (!phoneRegex.test(sender)) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "দয়া করে সঠিক bKash Sender নম্বর দিন।";
+          return;
+        }
+        if (!trxRegex.test(trx)) {
+          statusEl.style.color = "var(--danger)";
+          statusEl.textContent = "দয়া করে সঠিক TrxID দিন (৮–১৫ অক্ষরের ইংরেজি/সংখ্যা)।";
+          return;
+        }
+        document.getElementById("trxId").value = trx;
+      }
+
+      const payload = new URLSearchParams(new FormData(form));
+      payload.append("sheetId", "1IY1lkxIJsSvTvoUqz8R5zsP8wBU2XY12JSnUHGHIfyc");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "অর্ডার পাঠানো হচ্ছে...";
+
+      try {
+        await fetch(scriptURL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: payload.toString()
+        });
+
+        const totalVal = parseInt(document.getElementById("totalInput").value, 10) || 880;
+        if (typeof fbq === "function") {
+          fbq("track", "Purchase", { value: totalVal, currency: "BDT" });
+        }
+
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "ধন্যবাদ! আপনার অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে। শীঘ্রই আমাদের প্রতিনিধি যোগাযোগ করবেন।";
+        form.reset();
+        togglePaymentMethod();
+      } catch (error) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "দুঃখিত, অর্ডার সাবমিট হয়নি। অনুগ্রহ করে WhatsApp-এ (01849962242) যোগাযোগ করুন।";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "অর্ডার কনফার্ম করুন";
+      }
+    });
+
+    updateSlide();
+    togglePaymentMethod();
+  </script>
+</body>
+</html>
